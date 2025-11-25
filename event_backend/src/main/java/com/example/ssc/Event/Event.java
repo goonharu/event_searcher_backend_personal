@@ -7,6 +7,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+import java.util.List;
+
 @Entity
 @Table(name = "Events")
 @Data                       // generates getters, setters, toString, equals, hashcode
@@ -19,6 +22,11 @@ public class Event {
     private long id;
     private String name;
     private String description;
+    private LocalDate startDate;
+    private Integer maxSeats;
+//    private List<String> seatTypes;
+//    private List<Integer> prices;
+//    private seatCategory seatCategory;
 
     @ManyToOne
     @JoinColumn(name = "user_id") //adds column to the table

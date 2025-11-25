@@ -9,11 +9,21 @@ import java.util.List;
 @Repository
 @Service
 public class EventService{
+
+    @Autowired
     private EventRepository eventRepository;
+
+    @Autowired
+    private SeatRepository seatRepository;
+//    private Seats seats;
 
     public EventService(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
     }
+
+//    public SeatRepository seatRepository(SeatRepository seatRepository) {
+//        this.seatRepository = seatRepository;
+//    }
 
     public List<Event> findAll() {
         return eventRepository.findAll();
@@ -21,6 +31,15 @@ public class EventService{
 
     public Event getEventById(Long id) {
         return eventRepository.findById(id).orElse(null);
+    }
+
+    public Event createEvent(EventRequest body_request) {
+        Event event = new Event();
+        event.setName(body_request.name);
+        event.setDescription(body_request.description);
+        event.setStartDate(body_request.date);
+        event.setMaxSeats(body_request.maxSeats);
+        return eventRepository.save(event);
     }
 
 }

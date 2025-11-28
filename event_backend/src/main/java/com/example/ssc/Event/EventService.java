@@ -37,7 +37,7 @@ public class EventService{
         Event event = new Event();
         event.setName(body_request.name);
         event.setDescription(body_request.description);
-        event.setStartDate(body_request.date);
+        event.setStartDate(body_request.startDate);
         event.setMaxSeats(body_request.maxSeats);
         return eventRepository.save(event);
     }

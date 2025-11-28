@@ -28,6 +28,8 @@ public class EventController {
 
     @PostMapping("/createEvents")
     public Event createEvent(@RequestBody EventRequest event) {
+        System.out.println("Creating event");
+        System.out.println("REQ startDate = " + event.startDate);
         return eventService.createEvent(event);
     }
 }

@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -20,9 +20,12 @@ public class Event {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+
+    @Column(unique = true)
     private String name;
+
     private String description;
-    private LocalDate startDate;
+    private LocalDateTime startDate;
     private Integer maxSeats;
 //    private List<String> seatTypes;
 //    private List<Integer> prices;

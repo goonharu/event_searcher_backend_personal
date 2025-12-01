@@ -26,4 +26,8 @@ public class EventController {
         return eventService.getEventById(id);
     }
 
+    @PostMapping("/createEvents")
+    public Event createEvent(@RequestBody EventRequest body) {
+        return eventService.createEvent(body);
+    }
 }

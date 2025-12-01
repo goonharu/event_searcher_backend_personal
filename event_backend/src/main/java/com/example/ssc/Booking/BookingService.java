@@ -2,7 +2,9 @@ package com.example.ssc.Booking;
 
 import com.example.ssc.Event.Event;
 import com.example.ssc.Event.EventRequest;
+import org.springframework.stereotype.Service;
 
+@Service
 public class BookingService {
 
     private BookingRepository bookingRepository;

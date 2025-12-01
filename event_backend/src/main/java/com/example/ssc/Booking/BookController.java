@@ -12,11 +12,8 @@ import java.util.List;
 @CrossOrigin(origins = "*") //ALlow access from other places
 public class BookController {
 
-    private BookingService bookingService;
+    private final BookingService bookingService;
 
-    BookController(BookingService bookingService) {
-        this.bookingService = bookingService;
-    }
 
     @PostMapping("/book")
     public void bookEvent(@RequestBody BookingRequest bookingRequest) {

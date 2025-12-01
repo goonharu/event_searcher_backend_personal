@@ -58,7 +58,16 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider()) // Register the provider
             .authorizeHttpRequests(auth -> auth
+                    // auth endpoints
                 .requestMatchers("/api/auth/**").permitAll()
+                    // public event endpoints
+                    .requestMatchers("/api/event/events", "/api/event/events/**").permitAll()
+
+                    // must login to create events
+                    .requestMatchers("/api/event/createEvents").authenticated()
+
+                    // must login to book events
+                    .requestMatchers("/api/booking/book").authenticated()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

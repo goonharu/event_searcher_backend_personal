@@ -1,5 +1,7 @@
 package com.example.ssc.security;
 
+import com.example.ssc.model.User;
+import com.example.ssc.model.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,10 +18,13 @@ import java.io.IOException;
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final UserService userService;
 
-    public JwtFilter(JwtUtil jwtUtil) {
+    public JwtFilter(JwtUtil jwtUtil, UserService userService) {
         this.jwtUtil = jwtUtil;
+        this.userService = userService;
     }
+    public void setUserService(UserService userService) {}
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -47,10 +52,11 @@ public class JwtFilter extends OncePerRequestFilter {
                 // 4. Extract email from token
                 String email = jwtUtil.extractEmail(token);
 
+                User user = userService.findByEmail(email);
                 // 5. Create authentication object
                 UsernamePasswordAuthenticationToken auth =
                         new UsernamePasswordAuthenticationToken(
-                                email, null, null
+                                user, null, null
                         );
 
                 // 6. Attach request details

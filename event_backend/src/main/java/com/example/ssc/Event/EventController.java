@@ -1,6 +1,8 @@
 package com.example.ssc.Event;
 
+import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,7 +29,12 @@ public class EventController {
     }
 
     @PostMapping("/createEvents")
-    public Event createEvent(@RequestBody EventRequest body) {
-        return eventService.createEvent(body);
+    public Event createEvent(
+            @RequestBody EventRequest body,
+            @AuthenticationPrincipal User user
+    ) {
+        System.out.println(user.getUser_id());
+        System.out.println(body);
+        return eventService.createEvent(body, user);
     }
 }

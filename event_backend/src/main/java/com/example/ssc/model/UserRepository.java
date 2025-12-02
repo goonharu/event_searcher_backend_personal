@@ -1,5 +1,4 @@
-package com.example.ssc.repository;
-import com.example.ssc.model.User;
+package com.example.ssc.model;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 

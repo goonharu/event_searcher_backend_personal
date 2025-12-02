@@ -1,5 +1,6 @@
 package com.example.ssc.Event;
 
+import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
@@ -33,12 +34,13 @@ public class EventService{
         return eventRepository.findById(id).orElse(null);
     }
 
-    public Event createEvent(EventRequest body_request) {
+    public Event createEvent(EventRequest body_request, User user) {
         Event event = new Event();
         event.setName(body_request.name);
         event.setDescription(body_request.description);
         event.setStartDate(body_request.startDate);
         event.setMaxSeats(body_request.maxSeats);
+        event.setUser(user);
         return eventRepository.save(event);
     }
 

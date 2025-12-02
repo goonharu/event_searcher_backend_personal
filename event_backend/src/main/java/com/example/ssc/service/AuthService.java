@@ -5,11 +5,10 @@ import com.example.ssc.dto.LoginResponse;
 import com.example.ssc.dto.RegisterRequest;
 import com.example.ssc.dto.RegisterResponse;
 import com.example.ssc.model.User;
-import com.example.ssc.repository.UserRepository;
+import com.example.ssc.model.UserRepository;
 import com.example.ssc.security.JwtUtil;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RestController;
 
 @Service
 public class AuthService {

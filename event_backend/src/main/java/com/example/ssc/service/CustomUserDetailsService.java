@@ -1,7 +1,7 @@
 package com.example.ssc.service;
 
 import com.example.ssc.model.User;
-import com.example.ssc.repository.UserRepository;
+import com.example.ssc.model.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

@@ -28,7 +28,7 @@ public class EventController {
         return eventService.getEventById(id);
     }
 
-    @PostMapping("/createEvents")
+    @PostMapping("/create")
     public Event createEvent(
             @RequestBody EventRequest body,
             @AuthenticationPrincipal User user

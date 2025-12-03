@@ -69,7 +69,7 @@ public class SecurityConfig {
                     .requestMatchers("/api/event/events", "/api/event/events/**").permitAll()
 
                     // must login to create events
-                    .requestMatchers("/api/event/createEvents").authenticated()
+                    .requestMatchers("/api/event/create").authenticated()
 
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()

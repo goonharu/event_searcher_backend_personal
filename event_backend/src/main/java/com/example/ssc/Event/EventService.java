@@ -1,6 +1,7 @@
 package com.example.ssc.Event;
 
 import com.example.ssc.Booking.BookingRepository;
+import com.example.ssc.Booking.Ticket;
 import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -107,5 +108,4 @@ public class EventService{
         result.sort((e1, e2) -> e1.getStartDate().compareTo(e2.getStartDate()));
         return result;
     }
-
 }

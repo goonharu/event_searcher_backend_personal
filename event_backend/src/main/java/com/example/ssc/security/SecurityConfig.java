@@ -61,8 +61,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                     // auth endpoints
                 .requestMatchers("/api/auth/**").permitAll()
-                    .requestMatchers("api/event/popular").permitAll()
-                    .requestMatchers("api/event/upcoming").permitAll()
+                    .requestMatchers("/api/event/popular").permitAll()
+                    .requestMatchers("/api/event/upcoming").permitAll()
 
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                     .requestMatchers("/error").permitAll()

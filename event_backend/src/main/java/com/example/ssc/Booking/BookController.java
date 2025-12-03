@@ -1,6 +1,7 @@
 package com.example.ssc.Booking;
 
 
+import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,6 +25,14 @@ public class BookController {
     ) {
         bookingService.bookEvent(bookingRequest, user);
     }
+
+    @GetMapping("/my")
+    public List<EventSummaryDTO> getMyBookedEvents(
+            @AuthenticationPrincipal User user
+    ) {
+        return bookingService.getBookedEvents(user.getUser_id());
+    }
+
 
     @GetMapping("/getTickets")
     public List<Ticket> getTickets(@RequestParam long eventID) {

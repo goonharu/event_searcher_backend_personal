@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -75,6 +76,36 @@ public class EventService{
         }
         popularList.sort((e1, e2) -> Double.compare(e2.getPopularityRatio(), e1.getPopularityRatio()));
         return popularList;
+    }
+
+    public List<EventSummaryDTO> getUpComingEvents() {
+        LocalDateTime now = LocalDateTime.now();
+
+        List<Event> events = eventRepository.findByStartDateAfter(now);
+        List<EventSummaryDTO> result = new ArrayList<>();
+
+        for (Event event: events) {
+            long bookedSeats = bookingRepository.countByEvent_Id(event.getId());
+
+            int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
+
+            double ratio = (maxSeats > 0) ? (double) bookedSeats / maxSeats : 0.0;
+
+            result.add(
+                    new EventSummaryDTO(
+                            event.getId(),
+                            event.getName(),
+                            event.getDescription(),
+                            event.getStartDate() != null ? event.getStartDate().toString() : null,
+                            maxSeats,
+                            bookedSeats,
+                            ratio
+                    )
+            );
+        }
+
+        result.sort((e1, e2) -> e1.getStartDate().compareTo(e2.getStartDate()));
+        return result;
     }
 
 }

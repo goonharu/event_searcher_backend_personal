@@ -34,6 +34,11 @@ public class EventController {
         return eventService.getPopularEvents();
     }
 
+    @GetMapping("/upcoming")
+    public List<EventSummaryDTO> getUpcomingEvents() {
+        return eventService.getUpComingEvents();
+    }
+
     @PostMapping("/create")
     public Event createEvent(
             @RequestBody EventRequest body,

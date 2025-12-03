@@ -1,7 +1,7 @@
 ###############################
 # Java / Maven
 ###############################
-target/
+event_backend/target/
 !.mvn/wrapper/maven-wrapper.jar
 .mvn/wrapper/maven-wrapper.properties
 mvnw

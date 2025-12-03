@@ -1,7 +1,9 @@
 package com.example.ssc.Booking;
 
 
+import com.example.ssc.model.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,9 +18,19 @@ public class BookController {
 
 
     @PostMapping("/book")
-    public void bookEvent(@RequestBody BookingRequest bookingRequest) {
-        bookingService.bookEvent(bookingRequest);
+    public void bookEvent(
+            @RequestBody BookingRequest bookingRequest,
+            @AuthenticationPrincipal User user
+    ) {
+        bookingService.bookEvent(bookingRequest, user);
     }
 
+    @GetMapping("/getTickets")
+    public List<Ticket> getTickets(@RequestParam long eventID) {
+        List<Ticket> ret = bookingService.getTicketsList(eventID);
+        System.out.println(eventID);
+        System.out.println(ret.size());
+        return ret;
+    }
 
 }

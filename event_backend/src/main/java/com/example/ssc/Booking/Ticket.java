@@ -18,7 +18,6 @@ public class Ticket {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
-    private String eventName;
     private String username;
     private String seat;
 

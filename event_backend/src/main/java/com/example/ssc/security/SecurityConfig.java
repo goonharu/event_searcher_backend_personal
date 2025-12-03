@@ -4,6 +4,7 @@ import com.example.ssc.config.PasswordEncoderBean;
 import com.example.ssc.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -60,6 +61,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                     // auth endpoints
                 .requestMatchers("/api/auth/**").permitAll()
+
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers("/error").permitAll()
+
                     // public event endpoints
                     .requestMatchers("/api/event/events", "/api/event/events/**").permitAll()
 
@@ -68,8 +73,10 @@ public class SecurityConfig {
 
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()
+
                 .anyRequest().authenticated()
             )
+
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

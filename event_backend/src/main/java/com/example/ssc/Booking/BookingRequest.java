@@ -8,9 +8,8 @@ import java.util.List;
 
 @Data
 public class BookingRequest {
-    User user;
     String eventName;
     String username;
     List<String> seat;
-    Event eventId;
+    Long eventId;
 }

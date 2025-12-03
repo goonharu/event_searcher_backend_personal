@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 @Component
 public class JwtFilter extends OncePerRequestFilter {
@@ -40,6 +41,9 @@ public class JwtFilter extends OncePerRequestFilter {
                                     throws ServletException, IOException {
         // 1. Read Authorization header
         String authHeader = request.getHeader("Authorization");
+        System.out.println("FILTER HIT: " + request.getRequestURI());
+
+        System.out.println("AUTH HEADER = " + request.getHeader("Authorization"));
 
         // 2. Check if header exists and starts with "Bearer "
         if (authHeader != null && authHeader.startsWith("Bearer ")) {

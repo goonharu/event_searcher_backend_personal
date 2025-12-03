@@ -14,7 +14,7 @@ import java.util.List;
 
 @Repository
 @Service
-public class EventService{
+public class EventService {
 
     @Autowired
     private EventRepository eventRepository;
@@ -56,7 +56,7 @@ public class EventService{
         List<Event> events = eventRepository.findAll();
         List<EventSummaryDTO> popularList = new ArrayList<>();
 
-        for (Event event: events) {
+        for (Event event : events) {
             long bookedSeats = bookingRepository.countByEvent_Id(event.getId());
 
             int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
@@ -85,7 +85,7 @@ public class EventService{
         List<Event> events = eventRepository.findByStartDateAfter(now);
         List<EventSummaryDTO> result = new ArrayList<>();
 
-        for (Event event: events) {
+        for (Event event : events) {
             long bookedSeats = bookingRepository.countByEvent_Id(event.getId());
 
             int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
@@ -108,4 +108,32 @@ public class EventService{
         result.sort((e1, e2) -> e1.getStartDate().compareTo(e2.getStartDate()));
         return result;
     }
+
+    public List<EventSummaryDTO> getHostedEvents(Integer userId) {
+        List<Event> events = eventRepository.findByUser_User_Id(userId);
+        List<EventSummaryDTO> result = new ArrayList<>();
+
+        for (Event event : events) {
+            long bookedSeats = bookingRepository.countByEvent_Id(event.getId());
+
+            int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
+
+            double ratio = (maxSeats > 0) ? (double) bookedSeats / maxSeats : 0.0;
+
+            result.add(
+                    new EventSummaryDTO(
+                            event.getId(),
+                            event.getName(),
+                            event.getDescription(),
+                            event.getStartDate() != null ? event.getStartDate().toString() : null,
+                            maxSeats,
+                            bookedSeats,
+                            ratio
+                    )
+            );
+        }
+        return result;
+
+    }
+
 }

@@ -26,5 +26,5 @@ public class Seats {
 
     @ManyToOne
     @JoinColumn(name = "category_id")
-    private seatCategory category;
+    private SeatCategory category;
 }

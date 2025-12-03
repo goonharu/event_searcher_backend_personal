@@ -1,16 +1,22 @@
 package com.example.ssc.Event;
 
 import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
-public class seatCategory {
+@Table(name = "seat_category")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SeatCategory {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    String seatCatName;
-    int seatPrice;
-    int seatCount;
+    private String seatCatName;
+    private int seatPrice;
+    private int seatCount;
 
     @ManyToOne
     @JoinColumn(name="event_id")

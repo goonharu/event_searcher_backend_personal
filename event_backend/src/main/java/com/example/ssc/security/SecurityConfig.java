@@ -73,6 +73,7 @@ public class SecurityConfig {
 
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()
+                    .requestMatchers("/api/booking/getTickets").authenticated()
 
                 .anyRequest().authenticated()
             )

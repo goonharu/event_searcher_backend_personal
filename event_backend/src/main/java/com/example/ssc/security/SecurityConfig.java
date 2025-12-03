@@ -61,6 +61,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                     // auth endpoints
                 .requestMatchers("/api/auth/**").permitAll()
+                    .requestMatchers("api/event/popular").permitAll()
 
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                     .requestMatchers("/error").permitAll()
@@ -73,7 +74,6 @@ public class SecurityConfig {
 
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()
-                    .requestMatchers("/api/booking/getTickets").authenticated()
 
                 .anyRequest().authenticated()
             )

@@ -1,5 +1,6 @@
 package com.example.ssc.Event;
 
+import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,6 +27,11 @@ public class EventController {
     @GetMapping("/events/{id}")
     public Event getEventById(@PathVariable Long id) {
         return eventService.getEventById(id);
+    }
+
+    @GetMapping("/popular")
+    public List<EventSummaryDTO> getPopularEvents() {
+        return eventService.getPopularEvents();
     }
 
     @PostMapping("/create")

@@ -1,10 +1,13 @@
 package com.example.ssc.Event;
 
+import com.example.ssc.Booking.BookingRepository;
+import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
@@ -16,6 +19,8 @@ public class EventService{
 
     @Autowired
     private SeatRepository seatRepository;
+    @Autowired
+    private BookingRepository bookingRepository;
 //    private Seats seats;
 
     public EventService(EventRepository eventRepository) {
@@ -42,6 +47,34 @@ public class EventService{
         event.setMaxSeats(body_request.maxSeats);
         event.setUser(user);
         return eventRepository.save(event);
+    }
+
+    public List<EventSummaryDTO> getPopularEvents() {
+
+        List<Event> events = eventRepository.findAll();
+        List<EventSummaryDTO> popularList = new ArrayList<>();
+
+        for (Event event: events) {
+            long bookedSeats = bookingRepository.countByEvent_Id(event.getId());
+
+            int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
+
+            double ratio = (maxSeats > 0) ? (double) bookedSeats / maxSeats : 0.0;
+
+            popularList.add(
+                    new EventSummaryDTO(
+                            event.getId(),
+                            event.getName(),
+                            event.getDescription(),
+                            event.getStartDate() != null ? event.getStartDate().toString() : null,
+                            maxSeats,
+                            bookedSeats,
+                            ratio
+                    )
+            );
+        }
+        popularList.sort((e1, e2) -> Double.compare(e2.getPopularityRatio(), e1.getPopularityRatio()));
+        return popularList;
     }
 
 }

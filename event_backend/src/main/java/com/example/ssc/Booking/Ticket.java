@@ -40,7 +40,6 @@ public class Ticket {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default // Defaults to VALID if using Builder
     private String status = "VALID";

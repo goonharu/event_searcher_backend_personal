@@ -16,7 +16,7 @@ mvnw.cmd
 *.iws
 out/
 work.xml
-workspace.xml
+.idea/workspace.xml
 
 ###############################
 # OS Junk Files

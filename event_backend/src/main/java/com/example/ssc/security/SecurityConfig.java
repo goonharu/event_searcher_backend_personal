@@ -68,6 +68,10 @@ public class SecurityConfig {
                     // public event endpoints
                     .requestMatchers("/api/event/events", "/api/event/events/**").permitAll()
 
+                    // Payment anyone can pay us ;)
+                    .requestMatchers("/product", "/product/**").permitAll()
+
+
                     // must login to create events
                     .requestMatchers("/api/event/createEvents").authenticated()
 

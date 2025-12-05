@@ -15,8 +15,10 @@ mvnw.cmd
 *.ipr
 *.iws
 out/
-work.xml
 .idea/workspace.xml
+.idea/dataSources/36a4eb2c-b576-43c8-a9f9-6aae7fecff72.xml
+.idea/dataSources.local.xml
+stripe.exe
 
 ###############################
 # OS Junk Files

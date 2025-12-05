@@ -11,6 +11,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.PasswordManagementDsl;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -45,7 +46,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
+            .csrf(AbstractHttpConfigurer::disable)
             .cors(cors -> {
                 CorsConfiguration config = new CorsConfiguration();
                 config.addAllowedOriginPattern("*");
@@ -68,9 +69,11 @@ public class SecurityConfig {
                     // public event endpoints
                     .requestMatchers("/api/event/events", "/api/event/events/**").permitAll()
 
-                    // Payment anyone can pay us ;)
+                    // payment anyone can pay us ;)
                     .requestMatchers("/product", "/product/**").permitAll()
 
+                    // allow webhook
+                    .requestMatchers("/api/webhook","/api/webhook/**" ).permitAll()
 
                     // must login to create events
                     .requestMatchers("/api/event/createEvents").authenticated()

@@ -2,7 +2,9 @@ package com.example.ssc.Booking;
 
 
 import com.example.ssc.model.User;
+import com.example.ssc.stripe.StripeResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,11 +20,12 @@ public class BookController {
 
 
     @PostMapping("/book")
-    public void bookEvent(
+    public ResponseEntity<StripeResponse> bookEvent(
             @RequestBody BookingRequest bookingRequest,
             @AuthenticationPrincipal User user
     ) {
-        bookingService.bookEvent(bookingRequest, user);
+        StripeResponse stripeResponse = bookingService.bookEvent(bookingRequest, user);
+        return ResponseEntity.ok(stripeResponse);
     }
 
     @GetMapping("/getTickets")

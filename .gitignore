@@ -1,0 +1,79 @@
+###############################
+# Java / Maven
+###############################
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+mvnw
+mvnw.cmd
+
+###############################
+# IntelliJ IDEA
+###############################
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.idea/workspace.xml
+.idea/dataSources/36a4eb2c-b576-43c8-a9f9-6aae7fecff72.xml
+.idea/dataSources.local.xml
+stripe.exe
+
+###############################
+# OS Junk Files
+###############################
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+###############################
+# Logs
+###############################
+logs/
+*.log
+spring.log
+
+###############################
+# Temporary Files
+###############################
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+
+###############################
+# Build Artifacts
+###############################
+*.jar
+*.war
+*.ear
+
+###############################
+# Environment Files (secrets)
+###############################
+.env
+.env.local
+application-local.properties
+application-dev.properties
+application-secret.properties
+
+###############################
+# Database Dumps
+###############################
+*.sql
+*.dump
+*.db
+
+###############################
+# Lombok
+###############################
+lombok.config
+

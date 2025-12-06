@@ -1,5 +1,6 @@
 package com.example.ssc.Event;
 
+import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -44,12 +45,12 @@ public class EventController {
         return eventService.getUpComingEvents();
     }
 
-    @GetMapping("/hostedEvents")
-    public List<EventSummaryDTO> getMyEvents(
-            @AuthenticationPrincipal User user
-    ) {
-        return eventService.getHostedEvents(user.getUser_id());
-    }
+//    @GetMapping("/hostedEvents")
+//    public List<EventSummaryDTO> getMyEvents(
+//            @AuthenticationPrincipal User user
+//    ) {
+//        return eventService.getHostedEvents(user.getUser_id());
+//    }
 
     @PostMapping("/create")
     public ResponseEntity<?> createEvent(

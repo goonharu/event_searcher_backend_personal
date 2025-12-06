@@ -8,4 +8,5 @@ import java.util.List;
 public interface BookingRepository extends JpaRepository<Ticket, Long> {
     List<Ticket> findByEvent_Id(Long eventId);
 
+    long countByEvent_Id(long id);
 }

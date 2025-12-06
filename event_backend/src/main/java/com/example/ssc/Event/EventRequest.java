@@ -16,7 +16,7 @@ public class EventRequest {
     public LocalDateTime startDate;
     public Long stadiumId;
 //    public int maxSeats;
-    public List<SeatCategory> seats;
+    public List<seatCategory> seats;
     public Map<String, Integer> sectionPrices;
 
 }

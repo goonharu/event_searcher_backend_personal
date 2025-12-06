@@ -18,4 +18,5 @@ public class EventRequest {
 //    public int maxSeats;
     public List<SeatCategory> seats;
     public Map<String, Integer> sectionPrices;
+
 }

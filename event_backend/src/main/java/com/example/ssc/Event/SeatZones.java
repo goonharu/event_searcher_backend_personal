@@ -26,4 +26,5 @@ public class SeatZones {
     @JoinColumn(name = "event_id")
     @JsonIgnore
     private Event event;
+
 }

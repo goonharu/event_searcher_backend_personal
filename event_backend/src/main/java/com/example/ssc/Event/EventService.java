@@ -23,13 +23,12 @@ public class EventService {
 
     @Autowired
     private SeatRepository seatRepository;
+
     @Autowired
     private BookingRepository bookingRepository;
 
     @Autowired
     private StagesRepository stagesRepository;
-
-//    private Seats seats;
 
     public EventService(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
@@ -50,6 +49,7 @@ public class EventService {
         if (stage.getName() == null || stage.getName().isBlank()) {
             throw new IllegalArgumentException("Event name is required");
         }
+
         Event event = new Event();
         event.setName(body_request.name);
         event.setDescription(body_request.description);
@@ -59,104 +59,98 @@ public class EventService {
         event.setUser(user);
         eventRepository.save(event);
 
-        body_request.sectionPrices.forEach((sectionId, prices) -> {
-            SeatZones z = new SeatZones();
-            z.setSectionId(sectionId);
-            z.setPrice(prices);
-            z.setEvent(event);
-            seatRepository.save(z);
+        // Save section pricing
+        body_request.sectionPrices.forEach((sectionId, price) -> {
+            SeatZones zone = new SeatZones();
+            zone.setSectionId(sectionId);
+            zone.setPrice(price);
+            zone.setEvent(event);
+            seatRepository.save(zone);
         });
     }
 
     public List<SeatZones> getSeatingPrices(Long eventId) {
-        List<SeatZones> t = seatRepository.findAllByEventId(eventId);
+        List<SeatZones> list = seatRepository.findAllByEventId(eventId);
         System.out.println("eventId: " + eventId);
-        System.out.println("prices: " + t);
-        return t;
+        System.out.println("prices: " + list);
+        return list;
     }
 
+    // ------------------ Popular Events ------------------
     public List<EventSummaryDTO> getPopularEvents() {
-
         List<Event> events = eventRepository.findAll();
         List<EventSummaryDTO> popularList = new ArrayList<>();
 
         for (Event event : events) {
             long bookedSeats = bookingRepository.countByEvent_Id(event.getId());
-
             int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
 
             double ratio = (maxSeats > 0) ? (double) bookedSeats / maxSeats : 0.0;
 
-            popularList.add(
-                    new EventSummaryDTO(
-                            event.getId(),
-                            event.getName(),
-                            event.getDescription(),
-                            event.getStartDate() != null ? event.getStartDate().toString() : null,
-                            maxSeats,
-                            bookedSeats,
-                            ratio
-                    )
-            );
+            popularList.add(new EventSummaryDTO(
+                    event.getId(),
+                    event.getName(),
+                    event.getDescription(),
+                    event.getStartDate() != null ? event.getStartDate().toString() : null,
+                    maxSeats,
+                    bookedSeats,
+                    ratio
+            ));
         }
+
         popularList.sort((e1, e2) -> Double.compare(e2.getPopularityRatio(), e1.getPopularityRatio()));
         return popularList;
     }
 
+    // ------------------ Upcoming Events ------------------
     public List<EventSummaryDTO> getUpComingEvents() {
         LocalDateTime now = LocalDateTime.now();
-
         List<Event> events = eventRepository.findByStartDateAfter(now);
         List<EventSummaryDTO> result = new ArrayList<>();
 
         for (Event event : events) {
             long bookedSeats = bookingRepository.countByEvent_Id(event.getId());
-
             int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
 
             double ratio = (maxSeats > 0) ? (double) bookedSeats / maxSeats : 0.0;
 
-            result.add(
-                    new EventSummaryDTO(
-                            event.getId(),
-                            event.getName(),
-                            event.getDescription(),
-                            event.getStartDate() != null ? event.getStartDate().toString() : null,
-                            maxSeats,
-                            bookedSeats,
-                            ratio
-                    )
-            );
+            result.add(new EventSummaryDTO(
+                    event.getId(),
+                    event.getName(),
+                    event.getDescription(),
+                    event.getStartDate() != null ? event.getStartDate().toString() : null,
+                    maxSeats,
+                    bookedSeats,
+                    ratio
+            ));
         }
+
         result.sort((e1, e2) -> e1.getStartDate().compareTo(e2.getStartDate()));
         return result;
     }
 
+    // ------------------ Hosted Events ------------------
     public List<EventSummaryDTO> getHostedEvents(Integer userId) {
         List<Event> events = eventRepository.findByUser_User_Id(userId);
         List<EventSummaryDTO> result = new ArrayList<>();
 
         for (Event event : events) {
             long bookedSeats = bookingRepository.countByEvent_Id(event.getId());
-
             int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
 
             double ratio = (maxSeats > 0) ? (double) bookedSeats / maxSeats : 0.0;
 
-            result.add(
-                    new EventSummaryDTO(
-                            event.getId(),
-                            event.getName(),
-                            event.getDescription(),
-                            event.getStartDate() != null ? event.getStartDate().toString() : null,
-                            maxSeats,
-                            bookedSeats,
-                            ratio
-                    )
-            );
+            result.add(new EventSummaryDTO(
+                    event.getId(),
+                    event.getName(),
+                    event.getDescription(),
+                    event.getStartDate() != null ? event.getStartDate().toString() : null,
+                    maxSeats,
+                    bookedSeats,
+                    ratio
+            ));
         }
+
         return result;
-
     }
-
 }

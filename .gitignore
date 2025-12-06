@@ -1,7 +1,7 @@
 ###############################
 # Java / Maven
 ###############################
-event_backend/target/
+target/
 !.mvn/wrapper/maven-wrapper.jar
 .mvn/wrapper/maven-wrapper.properties
 mvnw
@@ -15,6 +15,10 @@ mvnw.cmd
 *.ipr
 *.iws
 out/
+.idea/workspace.xml
+.idea/dataSources/36a4eb2c-b576-43c8-a9f9-6aae7fecff72.xml
+.idea/dataSources.local.xml
+stripe.exe
 
 ###############################
 # OS Junk Files

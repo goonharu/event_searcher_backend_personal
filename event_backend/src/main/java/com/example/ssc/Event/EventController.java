@@ -1,6 +1,5 @@
 package com.example.ssc.Event;
 
-import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

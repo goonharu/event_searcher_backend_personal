@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 
 public class EventRequest {
@@ -12,6 +13,8 @@ public class EventRequest {
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     public LocalDateTime startDate;
-    public int maxSeats;
+    public Long stadiumId;
+//    public int maxSeats;
     public List<SeatCategory> seats;
+    public Map<String, Integer> sectionPrices;
 }

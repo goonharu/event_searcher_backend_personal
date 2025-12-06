@@ -76,7 +76,9 @@ public class SecurityConfig {
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()
 
-                .anyRequest().authenticated()
+                    .requestMatchers("/api/stage/**").permitAll()
+
+                    .anyRequest().authenticated()
             )
 
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

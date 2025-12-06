@@ -1,6 +1,7 @@
 package com.example.ssc.Event;
 
 import com.example.ssc.model.User;
+import com.example.ssc.stage.Stages;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,10 +27,12 @@ public class Event {
 
     private String description;
     private LocalDateTime startDate;
+
+    @ManyToOne
+    @JoinColumn(name = "stage_id")
+    private Stages stage;
+
     private Integer maxSeats;
-//    private List<String> seatTypes;
-//    private List<Integer> prices;
-//    private seatCategory seatCategory;
 
     @ManyToOne
     @JoinColumn(name = "user_id") //adds column to the table

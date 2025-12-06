@@ -1,0 +1,36 @@
+{
+  "stadium_id": 3,
+  "name": "Cinema Premium",
+  "sections": [
+    {
+      "id": "A1",
+      "rows": 4,
+      "cols": 10
+    },
+    {
+      "id": "A2",
+      "rows": 4,
+      "cols": 10
+    },
+    {
+      "id": "B1",
+      "rows": 5,
+      "cols": 12
+    },
+    {
+      "id": "B2",
+      "rows": 5,
+      "cols": 12
+    },
+    {
+      "id": "C1",
+      "rows": 5,
+      "cols": 12
+    },
+    {
+      "id": "C2",
+      "rows": 5,
+      "cols": 12
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 package com.example.ssc.Event;
 
 import com.example.ssc.Booking.BookingRepository;
-import com.example.ssc.Booking.Ticket;
 import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
+import com.example.ssc.stage.Stages;
+import com.example.ssc.stage.StagesRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
@@ -23,15 +25,15 @@ public class EventService {
     private SeatRepository seatRepository;
     @Autowired
     private BookingRepository bookingRepository;
+
+    @Autowired
+    private StagesRepository stagesRepository;
+
 //    private Seats seats;
 
     public EventService(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
     }
-
-//    public SeatRepository seatRepository(SeatRepository seatRepository) {
-//        this.seatRepository = seatRepository;
-//    }
 
     public List<Event> findAll() {
         return eventRepository.findAll();
@@ -41,14 +43,36 @@ public class EventService {
         return eventRepository.findById(id).orElse(null);
     }
 
-    public Event createEvent(EventRequest body_request, User user) {
+    @Transactional
+    public void createEvent(EventRequest body_request, User user) {
+        Stages stage = stagesRepository.findById(body_request.stadiumId).get();
+
+        if (stage.getName() == null || stage.getName().isBlank()) {
+            throw new IllegalArgumentException("Event name is required");
+        }
         Event event = new Event();
         event.setName(body_request.name);
         event.setDescription(body_request.description);
         event.setStartDate(body_request.startDate);
-        event.setMaxSeats(body_request.maxSeats);
+        event.setMaxSeats(stage.getMaxSeats());
+        event.setStage(stage);
         event.setUser(user);
-        return eventRepository.save(event);
+        eventRepository.save(event);
+
+        body_request.sectionPrices.forEach((sectionId, prices) -> {
+            SeatZones z = new SeatZones();
+            z.setSectionId(sectionId);
+            z.setPrice(prices);
+            z.setEvent(event);
+            seatRepository.save(z);
+        });
+    }
+
+    public List<SeatZones> getSeatingPrices(Long eventId) {
+        List<SeatZones> t = seatRepository.findAllByEventId(eventId);
+        System.out.println("eventId: " + eventId);
+        System.out.println("prices: " + t);
+        return t;
     }
 
     public List<EventSummaryDTO> getPopularEvents() {
@@ -104,7 +128,6 @@ public class EventService {
                     )
             );
         }
-
         result.sort((e1, e2) -> e1.getStartDate().compareTo(e2.getStartDate()));
         return result;
     }

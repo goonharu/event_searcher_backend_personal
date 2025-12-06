@@ -3,6 +3,7 @@ package com.example.ssc.Event;
 import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +23,11 @@ public class EventController {
     @GetMapping("/events")
     public List<Event> getEvents() {
         return eventService.findAll();
+    }
+
+    @GetMapping("/events/{id}/getSeatingPrice")
+    public ResponseEntity<List<SeatZones>> getSeatingPrice(@PathVariable Long id) {
+        return ResponseEntity.ok( eventService.getSeatingPrices(id) );
     }
 
     @GetMapping("/events/{id}")
@@ -47,12 +53,11 @@ public class EventController {
     }
 
     @PostMapping("/create")
-    public Event createEvent(
+    public ResponseEntity<?> createEvent(
             @RequestBody EventRequest body,
             @AuthenticationPrincipal User user
     ) {
-        System.out.println(user.getUser_id());
-        System.out.println(body);
-        return eventService.createEvent(body, user);
+        eventService.createEvent(body, user);
+        return ResponseEntity.ok("Event created");
     }
 }

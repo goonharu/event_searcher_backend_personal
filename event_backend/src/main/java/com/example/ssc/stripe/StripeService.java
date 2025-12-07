@@ -7,6 +7,8 @@ import com.stripe.param.checkout.SessionCreateParams;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 
 public class StripeService {
@@ -14,36 +16,39 @@ public class StripeService {
     @Value("${stripe.secretKey}")
     private String secretKey;
 
-    public StripeResponse checkoutProducts(ProductRequest productRequest) {
+    public StripeResponse checkoutProducts(List<ProductRequest> productRequests) {
         Stripe.apiKey = secretKey;
-        System.out.println(secretKey);
 
-        SessionCreateParams.LineItem.PriceData.ProductData productData = SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                .setName(productRequest.getName())
-                .build();
-
-        SessionCreateParams.LineItem.PriceData priceData = SessionCreateParams.LineItem.PriceData.builder()
-                .setCurrency(productRequest.getCurrency() == null?"THB" : productRequest.getCurrency())
-                .setUnitAmount(productRequest.getAmount())
-                .setProductData(productData)
-                .build();
-
-        SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()
-                .setQuantity(productRequest.getQuantity())
-                .setPriceData(priceData)
-                .build();
-
-        SessionCreateParams params = SessionCreateParams.builder()
+        SessionCreateParams.Builder paramsBuilder = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setSuccessUrl("http://localhost:5173/payment/success")
-                .setCancelUrl("http://localhost:5173/payment/cancel")
-                .addLineItem(lineItem)
-                .build();
+                .setCancelUrl("http://localhost:5173/payment/cancel");
+
+
+        for (ProductRequest productRequest : productRequests) {
+            SessionCreateParams.LineItem.PriceData.ProductData productData = SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                    .setName(productRequest.getName())
+                    .build();
+
+            SessionCreateParams.LineItem.PriceData priceData = SessionCreateParams.LineItem.PriceData.builder()
+                    .setCurrency(productRequest.getCurrency() == null ? "THB" : productRequest.getCurrency())
+                    .setUnitAmount(productRequest.getAmount())
+                    .setProductData(productData)
+                    .build();
+
+            SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()
+                    .setQuantity(productRequest.getQuantity())
+                    .setPriceData(priceData)
+                    .build();
+
+            paramsBuilder.addLineItem(lineItem);
+
+        }
 
         Session session = null;
 
         try {
-            session = Session.create(params);
+            session = Session.create(paramsBuilder.build());
         } catch (StripeException e) {
             System.out.println(e.getMessage());
         }

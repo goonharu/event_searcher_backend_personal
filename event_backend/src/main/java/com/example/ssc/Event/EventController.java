@@ -65,7 +65,8 @@ public class EventController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<EventSearchResultDTO>> searchEvents(EventSearchRequest req) {
-        return ResponseEntity.ok(eventService.searchEvents(req));
+    public ResponseEntity<List<EventSearchResultDTO>> searchEvents(@RequestParam Map<String, String> filters) {
+        List<EventSearchResultDTO> results = eventService.searchEvents(filters);
+        return ResponseEntity.ok(results);
     }
 }

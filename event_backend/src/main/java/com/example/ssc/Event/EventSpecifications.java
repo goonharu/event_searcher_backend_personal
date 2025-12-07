@@ -43,13 +43,16 @@ public class EventSpecifications {
                 ));
             }
 
-            // ---------- (FUTURE) FILTER BY TEXT SEARCH IN NAME ----------
+            // ---------- COMBINED SEARCH: NAME OR CITY OR COUNTRY ----------
             if (filters.containsKey("q")) {
                 String q = filters.get("q").trim().toLowerCase();
-                predicates.add(cb.like(
-                        cb.lower(root.get("name")),
-                        "%" + q + "%"
-                ));
+
+                Predicate nameMatch = cb.like(cb.lower(root.get("name")), "%" + q + "%");
+                Predicate cityMatch = cb.like(cb.lower(root.get("stage").get("city")), "%" + q + "%");
+                Predicate countryMatch = cb.like(cb.lower(root.get("stage").get("country")), "%" + q + "%");
+
+                // match ANY
+                predicates.add(cb.or(nameMatch, cityMatch, countryMatch));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));

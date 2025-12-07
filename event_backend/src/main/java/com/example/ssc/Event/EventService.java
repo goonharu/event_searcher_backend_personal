@@ -161,26 +161,13 @@ public class EventService {
         return list;
     }
 
-    public List<EventSearchResultDTO> searchEvents(EventSearchRequest req) {
+    public List<EventSearchResultDTO> searchEvents(Map<String, String> filters) {
 
-        // Convert req → Map<String, String> for Specifications
-        Map<String, String> filters = new HashMap<>();
-
-        if (req.getCity() != null && !req.getCity().isEmpty())
-            filters.put("city", req.getCity());
-
-        if (req.getCountry() != null && !req.getCountry().isEmpty())
-            filters.put("country", req.getCountry());
-
-        if (req.getName() != null && !req.getName().isEmpty())
-            filters.put("q", req.getName());
-
-        // Query events
+        // Run DB filter query
         List<Event> events = eventRepository.findAll(
                 EventSpecifications.buildSpecs(filters)
         );
 
-        // Build DTO results
         List<EventSearchResultDTO> results = new ArrayList<>();
 
         for (Event event : events) {
@@ -190,7 +177,6 @@ public class EventService {
             dto.setName(event.getName());
             dto.setDescription(event.getDescription());
             dto.setStartDate(event.getStartDate());
-
             dto.setCity(event.getStage().getCity());
             dto.setCountry(event.getStage().getCountry());
             dto.setMaxSeats(event.getMaxSeats());
@@ -203,5 +189,6 @@ public class EventService {
 
         return results;
     }
+
 
 }

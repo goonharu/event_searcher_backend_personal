@@ -65,6 +65,7 @@ public class SecurityConfig {
 
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                     .requestMatchers("/error").permitAll()
+                    .requestMatchers("/api/auth/validate").permitAll()
 
                     // public event endpoints
                     .requestMatchers("/api/event/events", "/api/event/events/**").permitAll()
@@ -76,8 +77,11 @@ public class SecurityConfig {
                     .requestMatchers("/api/webhook","/api/webhook/**" ).permitAll()
 
                     // must login to create events
-                    .requestMatchers("/api/event/createEvents").authenticated()
+                    .requestMatchers("/api/event/create").authenticated()
 
+                    .requestMatchers("/api/booking/my").authenticated()
+                    .requestMatchers("/api/event/hostedEvents").authenticated()
+                    
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()
 

@@ -43,6 +43,11 @@ public class WebhookController {
 
                 Transaction transaction = transactionRepository.findByStripeId(stripeSessionId);
 
+                if (transaction == null) {
+                    System.out.println("Transaction not found for Stripe Session ID: " + stripeSessionId);
+                    return ResponseEntity.ok("Transaction not found, but webhook received");
+                }
+
                 transaction.setStatus("PAID");
                 transactionRepository.save(transaction);
             }

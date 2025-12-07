@@ -1,6 +1,8 @@
 package com.example.ssc.Booking;
 
 
+import com.example.ssc.Event.Event;
+import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import com.example.ssc.stripe.StripeResponse;
 import lombok.RequiredArgsConstructor;
@@ -36,4 +38,10 @@ public class BookController {
         return ret;
     }
 
+    @GetMapping("/my")
+    public List<EventSummaryDTO> getMyBookings(
+            @AuthenticationPrincipal User user
+    ) {
+        return bookingService.getBookedEvents(user.getUser_id());
+    }
 }

@@ -45,12 +45,12 @@ public class EventController {
         return eventService.getUpComingEvents();
     }
 
-//    @GetMapping("/hostedEvents")
-//    public List<EventSummaryDTO> getMyEvents(
-//            @AuthenticationPrincipal User user
-//    ) {
-//        return eventService.getHostedEvents(user.getUser_id());
-//    }
+    @GetMapping("/hostedEvents")
+    public List<EventSummaryDTO> getMyEvents(
+            @AuthenticationPrincipal User user
+    ) {
+        return eventService.getHostedEvents(user.getUser_id());
+    }
 
     @PostMapping("/create")
     public ResponseEntity<?> createEvent(

@@ -125,27 +125,28 @@ public class EventService {
         return list;
     }
 
-//    // ---------------- HOSTED EVENTS ----------------
-//    public List<EventSummaryDTO> getHostedEvents(Integer userId) {
-//        List<Event> events = eventRepository.findByUser_User_Id(userId);
-//        List<EventSummaryDTO> list = new ArrayList<>();
-//
-//        for (Event event : events) {
-//            long booked = bookingRepository.countByEvent_Id(event.getId());
-//            int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
-//
-//            double ratio = maxSeats > 0 ? (double) booked / maxSeats : 0;
-//
-//            list.add(new EventSummaryDTO(
-//                    event.getId(),
-//                    event.getName(),
-//                    event.getDescription(),
-//                    event.getStartDate().toString(),
-//                    maxSeats,
-//                    booked,
-//                    ratio
-//            ));
-//        }
-//        return list;
-//    }
+    public List<EventSummaryDTO> getHostedEvents(Integer userId) {
+
+        List<Event> events = eventRepository.findHostedEvents(userId);
+        List<EventSummaryDTO> list = new ArrayList<>();
+
+        for (Event event : events) {
+            long booked = bookingRepository.countByEvent_Id(event.getId());
+            int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
+
+            double ratio = maxSeats > 0 ? (double) booked / maxSeats : 0;
+
+            list.add(new EventSummaryDTO(
+                    event.getId(),
+                    event.getName(),
+                    event.getDescription(),
+                    event.getStartDate().toString(),
+                    maxSeats,
+                    booked,
+                    ratio
+            ));
+        }
+
+        return list;
+    }
 }

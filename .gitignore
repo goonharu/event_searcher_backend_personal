@@ -77,3 +77,4 @@ application-secret.properties
 ###############################
 lombok.config
 
+/stripe

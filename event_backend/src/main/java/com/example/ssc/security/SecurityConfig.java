@@ -80,7 +80,8 @@ public class SecurityConfig {
                     .requestMatchers("/api/event/create").authenticated()
 
                     .requestMatchers("/api/booking/my").authenticated()
-
+                    .requestMatchers("/api/event/hostedEvents").authenticated()
+                    
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()
 

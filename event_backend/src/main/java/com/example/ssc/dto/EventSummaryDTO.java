@@ -13,4 +13,7 @@ public class EventSummaryDTO {
     private int maxSeats;
     private long bookedSeats;
     private double popularityRatio;
+    private String city;
+    private String country;
+
 }

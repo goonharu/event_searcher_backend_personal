@@ -1,5 +1,7 @@
 package com.example.ssc.Event;
 
+import com.example.ssc.dto.EventSearchRequest;
+import com.example.ssc.dto.EventSearchResultDTO;
 import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("api/event")
@@ -27,7 +30,7 @@ public class EventController {
 
     @GetMapping("/events/{id}/getSeatingPrice")
     public ResponseEntity<List<SeatZones>> getSeatingPrice(@PathVariable Long id) {
-        return ResponseEntity.ok( eventService.getSeatingPrices(id) );
+        return ResponseEntity.ok(eventService.getSeatingPrices(id));
     }
 
     @GetMapping("/events/{id}")
@@ -59,5 +62,10 @@ public class EventController {
     ) {
         eventService.createEvent(body, user);
         return ResponseEntity.ok("Event created");
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<EventSearchResultDTO>> searchEvents(EventSearchRequest req) {
+        return ResponseEntity.ok(eventService.searchEvents(req));
     }
 }

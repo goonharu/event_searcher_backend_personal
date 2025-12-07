@@ -159,7 +159,9 @@ public class BookingService {
                     event.getStartDate().toString(),
                     maxSeats,
                     booked,
-                    ratio
+                    ratio,
+                    event.getStage().getCity(),
+                    event.getStage().getCountry()
             ));
         }
 

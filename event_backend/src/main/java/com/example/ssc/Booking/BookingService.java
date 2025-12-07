@@ -67,6 +67,13 @@ public class BookingService {
 
         // create and save tickets
         for (String seatName : body_request.getSeat()) {
+
+            bookingRepository.lockSeat(event.getId(), seatName);
+            // CHECK BEFORE BOOKING
+            if (bookingRepository.existsByEvent_IdAndSeat(body_request.getEventId(), seatName)) {
+                throw new RuntimeException("Seat " + seatName + " is already booked for this event.");
+            }
+
             Ticket ticket = Ticket.builder()
                     .seat(seatName)
                     .event(event)

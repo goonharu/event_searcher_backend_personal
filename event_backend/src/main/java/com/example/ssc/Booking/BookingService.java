@@ -15,12 +15,8 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.*;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 @Service
 public class BookingService {
@@ -56,28 +52,41 @@ public class BookingService {
         // hashmap, (seat category -> to price)
         HashMap<String, Integer> ticketPrices = new HashMap<>();
         for (String seatName : seats) {
-            if (ticketPrices.get(seatName.substring(0,2)) == null) {
-                ticketPrices.put(seatName.substring(0,2), eventSectionPriceRepository
-                        .getTicketCategoryPrice(seatName.substring(0,2) , event.getId()));
+            if (ticketPrices.get(seatName.substring(0, 2)) == null) {
+                ticketPrices.put(seatName.substring(0, 2), eventSectionPriceRepository
+                        .getTicketCategoryPrice(seatName.substring(0, 2), event.getId()));
             }
         }
 
         // hashmap, (seat category -> to number of tickets with that category)
         HashMap<String, Integer> ticketCounts = new HashMap<>();
         for (String seatName : seats) {
-            if (ticketCounts.get(seatName.substring(0,2)) == null) {
-                ticketCounts.put(seatName.substring(0,2), 1);
+            if (ticketCounts.get(seatName.substring(0, 2)) == null) {
+                ticketCounts.put(seatName.substring(0, 2), 1);
             } else {
                 ticketCounts.put(
-                        seatName.substring(0,2),
-                        ticketCounts.get(seatName.substring(0,2)) + 1);
+                        seatName.substring(0, 2),
+                        ticketCounts.get(seatName.substring(0, 2)) + 1);
             }
         }
 
         // create the tickets and put them in the database
         ArrayList<Ticket> allTickets = new ArrayList<>();
         for (String seat : seats) {
-            int ticketPrice = ticketPrices.get(seat.substring(0,2));
+            Optional<Ticket> locked = bookingRepository.lockSeat(event.getId(), seat);
+
+            // lock seat to prevent double booking
+            if (locked.isPresent()) {
+                throw new RuntimeException("Seat " + seat + " is already booked.");
+            }
+
+            // double check if seat is already booked
+            if (bookingRepository.existsByEvent_IdAndSeat(event.getId(), seat)) {
+                throw new RuntimeException("Seat " + seat + " is already booked.");
+            }
+
+            int ticketPrice = ticketPrices.get(seat.split("-")[0]);
+
             Ticket ticket = Ticket.builder()
                     .seat(seat)
                     .event(event)
@@ -93,8 +102,8 @@ public class BookingService {
         List<ProductRequest> cartItems = new ArrayList<>();
         long totalAmount = 0;
         for (String category : ticketCounts.keySet()) {
-            long unitPrice = ticketPrices.get(category.substring(0,2));
-            long quantity = ticketCounts.get(category.substring(0,2));
+            long unitPrice = ticketPrices.get(category.substring(0, 2));
+            long quantity = ticketCounts.get(category.substring(0, 2));
 
             ProductRequest productRequest = new ProductRequest();
             productRequest.setAmount(unitPrice * 100); // Multiplying by 100 for cents/satang if needed
@@ -120,7 +129,7 @@ public class BookingService {
 
         transactionRepository.save(transaction);
 
-        for (Ticket ticket: allTickets){
+        for (Ticket ticket : allTickets) {
             ticket.setTransaction(transaction);
         }
         bookingRepository.saveAll(allTickets);

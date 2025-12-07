@@ -68,7 +68,10 @@ public class SecurityConfig {
                     .requestMatchers("/api/auth/validate").permitAll()
 
                     // public event endpoints
-                    .requestMatchers("/api/event/events", "/api/event/events/**").permitAll()
+                    .requestMatchers("/api/event/events", "/api/event/events/{id}").permitAll()
+
+                    .requestMatchers("/api/event/popular").permitAll()
+                    .requestMatchers("/api/event/upcoming").permitAll()
 
                     // payment anyone can pay us ;)
                     .requestMatchers("/product", "/product/**").permitAll()
@@ -81,7 +84,7 @@ public class SecurityConfig {
 
                     .requestMatchers("/api/booking/my").authenticated()
                     .requestMatchers("/api/event/hostedEvents").authenticated()
-                    
+
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()
 

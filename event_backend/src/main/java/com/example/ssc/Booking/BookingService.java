@@ -2,6 +2,7 @@ package com.example.ssc.Booking;
 
 import com.example.ssc.Event.Event;
 import com.example.ssc.Event.EventRepository;
+import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.Transaction;
 import com.example.ssc.model.TransactionRepository; // Import created in Step 1
 import com.example.ssc.model.User;
@@ -11,7 +12,10 @@ import com.example.ssc.stripe.StripeService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class BookingService {
@@ -92,4 +96,30 @@ public class BookingService {
     public List<Ticket> getTicketsList(Long eventId) {
         return bookingRepository.findByEvent_Id(eventId);
     }
+
+    public List<EventSummaryDTO> getBookedEvents(Integer userId) {
+        List<Event> events = bookingRepository.findEventsBookedByUser(userId);
+
+        List<EventSummaryDTO> list = new ArrayList<>();
+
+        for (Event event : events) {
+            long booked = bookingRepository.countByEvent_Id(event.getId());
+            int maxSeats = event.getMaxSeats() != null ? event.getMaxSeats() : 0;
+
+            double ratio = maxSeats > 0 ? (double) booked / maxSeats : 0;
+
+            list.add(new EventSummaryDTO(
+                    event.getId(),
+                    event.getName(),
+                    event.getDescription(),
+                    event.getStartDate().toString(),
+                    maxSeats,
+                    booked,
+                    ratio
+            ));
+        }
+
+        return list;
+    }
+
 }

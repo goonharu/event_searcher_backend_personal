@@ -20,4 +20,12 @@ public interface BookingRepository extends JpaRepository<Ticket, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Ticket t WHERE t.event.id = :eventId AND t.seat = :seat")
     Optional<Ticket> lockSeat(@Param("eventId") Long eventId, @Param("seat") String seat);
+
+    @Query("""
+                SELECT DISTINCT t.event 
+                FROM Ticket t 
+                WHERE t.user.user_id = :userId
+            """)
+    List<Event> findEventsBookedByUser(@Param("userId") Integer userId);
+
 }

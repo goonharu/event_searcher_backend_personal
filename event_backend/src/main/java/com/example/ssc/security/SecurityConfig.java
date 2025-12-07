@@ -79,6 +79,8 @@ public class SecurityConfig {
                     // must login to create events
                     .requestMatchers("/api/event/create").authenticated()
 
+                    .requestMatchers("/api/booking/my").authenticated()
+
                     // must login to book events
                     .requestMatchers("/api/booking/book").authenticated()
 

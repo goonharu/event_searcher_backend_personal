@@ -19,7 +19,10 @@ public class SeatZones {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "section_id", nullable = false)
     private String sectionId;
+
+    @Column(nullable = false)
     private Integer price;
 
     @ManyToOne

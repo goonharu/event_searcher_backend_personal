@@ -2,6 +2,7 @@ package com.example.ssc.Booking;
 
 import com.example.ssc.Event.Event;
 import com.example.ssc.Event.EventRepository;
+import com.example.ssc.Event.SeatRepository;
 import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.Transaction;
 import com.example.ssc.model.TransactionRepository; // Import created in Step 1
@@ -28,13 +29,13 @@ public class BookingService {
     private final EventRepository eventRepository;
     private final TransactionRepository transactionRepository;
     private final StripeService stripeService;
-    private final EventSectionPriceRepository eventSectionPriceRepository;
+    private final SeatRepository eventSectionPriceRepository;
 
     // Update Constructor
     public BookingService(BookingRepository bookingRepository,
                           EventRepository eventRepository,
                           TransactionRepository transactionRepository,
-                          StripeService stripeService, EventSectionPriceRepository eventSectionPriceRepository) {
+                          StripeService stripeService, SeatRepository eventSectionPriceRepository) {
         this.bookingRepository = bookingRepository;
         this.eventRepository = eventRepository;
         this.transactionRepository = transactionRepository;

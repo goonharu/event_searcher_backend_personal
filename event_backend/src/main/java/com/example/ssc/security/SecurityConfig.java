@@ -76,6 +76,7 @@ public class SecurityConfig {
                     // payment anyone can pay us ;)
                     .requestMatchers("/product", "/product/**").permitAll()
 
+                    .requestMatchers("/api/transaction", "/api/transaction/owned_transactions/**").permitAll()
                     // allow webhook
                     .requestMatchers("/api/webhook","/api/webhook/**" ).permitAll()
 

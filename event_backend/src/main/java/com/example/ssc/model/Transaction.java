@@ -19,6 +19,7 @@ public class Transaction {
     private Long transactionId;
 
     @ManyToOne
+    @JoinColumn(name = "user_id")
     private User user;
 
     @Column(name = "amount")

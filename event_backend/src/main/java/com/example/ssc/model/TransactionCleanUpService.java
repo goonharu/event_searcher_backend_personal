@@ -18,7 +18,7 @@ public class TransactionCleanUpService {
 
     @Scheduled(fixedRate = 5000)
     public void cleanupTransactions() {
-        LocalDateTime tenMinsAgo = LocalDateTime.now().minusMinutes(10);
+        LocalDateTime tenMinsAgo = LocalDateTime.now().minusSeconds(60);
 
         transactionRepository.cancelExpiredTransactions(tenMinsAgo);
     }

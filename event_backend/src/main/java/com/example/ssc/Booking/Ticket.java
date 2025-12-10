@@ -8,10 +8,16 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "tickets") // Matched to your SQL table name
+@Table(
+        name = "tickets",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"event_id", "seat"})
+        }
+)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -41,6 +47,6 @@ public class Ticket {
     private BigDecimal price;
 
     @Column(nullable = false)
-    @Builder.Default // Defaults to VALID if using Builder
+    @Builder.Default
     private String status = "VALID";
 }

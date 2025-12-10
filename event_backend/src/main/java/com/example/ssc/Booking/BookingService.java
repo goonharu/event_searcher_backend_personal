@@ -5,18 +5,17 @@ import com.example.ssc.Event.EventRepository;
 import com.example.ssc.Event.SeatRepository;
 import com.example.ssc.dto.EventSummaryDTO;
 import com.example.ssc.model.Transaction;
-import com.example.ssc.model.TransactionRepository; // Import created in Step 1
+import com.example.ssc.model.TransactionRepository;
 import com.example.ssc.model.User;
-import com.example.ssc.model.UserRepository;
 import com.example.ssc.stripe.ProductRequest;
 import com.example.ssc.stripe.StripeResponse;
 import com.example.ssc.stripe.StripeService;
 import jakarta.transaction.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.ArrayList;
 
 @Service
 public class BookingService {
@@ -27,11 +26,11 @@ public class BookingService {
     private final StripeService stripeService;
     private final SeatRepository eventSectionPriceRepository;
 
-    // Update Constructor
     public BookingService(BookingRepository bookingRepository,
                           EventRepository eventRepository,
                           TransactionRepository transactionRepository,
-                          StripeService stripeService, SeatRepository eventSectionPriceRepository) {
+                          StripeService stripeService,
+                          SeatRepository eventSectionPriceRepository) {
         this.bookingRepository = bookingRepository;
         this.eventRepository = eventRepository;
         this.transactionRepository = transactionRepository;
@@ -41,64 +40,64 @@ public class BookingService {
 
     @Transactional
     public StripeResponse bookEvent(BookingRequest body_request, User user) {
-        // get event
-        Event event = eventRepository
-                .findById(body_request.getEventId())
-                .orElseThrow(() -> new RuntimeException("Event not found"));
+
+        // Lock the event row for the duration of this transaction
+        Event event = eventRepository.lockById(body_request.getEventId());
+        if (event == null) {
+            throw new RuntimeException("Event not found");
+        }
 
         List<String> seats = body_request.getSeat();
 
-
-        // hashmap, (seat category -> to price)
+        // ---------- Build price map: (section -> price) ----------
         HashMap<String, Integer> ticketPrices = new HashMap<>();
         for (String seatName : seats) {
-            if (ticketPrices.get(seatName.substring(0, 2)) == null) {
-                ticketPrices.put(seatName.substring(0, 2), eventSectionPriceRepository
-                        .getTicketCategoryPrice(seatName.substring(0, 2), event.getId()));
+            String sectionId = seatName.substring(0, 2); // e.g. "A1"
+            if (!ticketPrices.containsKey(sectionId)) {
+                int price = eventSectionPriceRepository
+                        .getTicketCategoryPrice(sectionId, event.getId());
+                ticketPrices.put(sectionId, price);
             }
         }
 
-        // hashmap, (seat category -> to number of tickets with that category)
+        // ---------- Count tickets per section ----------
         HashMap<String, Integer> ticketCounts = new HashMap<>();
         for (String seatName : seats) {
-            if (ticketCounts.get(seatName.substring(0, 2)) == null) {
-                ticketCounts.put(seatName.substring(0, 2), 1);
-            } else {
-                ticketCounts.put(
-                        seatName.substring(0, 2),
-                        ticketCounts.get(seatName.substring(0, 2)) + 1);
-            }
+            String sectionId = seatName.substring(0, 2);
+            ticketCounts.put(sectionId, ticketCounts.getOrDefault(sectionId, 0) + 1);
         }
 
-        // create the tickets and put them in the database
+        // ---------- Create tickets ----------
         ArrayList<Ticket> allTickets = new ArrayList<>();
         for (String seat : seats) {
-            Optional<Ticket> locked = bookingRepository.lockSeat(event.getId(), seat);
 
-            // lock seat to prevent double booking
-            if (locked.isPresent()) {
-                throw new RuntimeException("Seat " + seat + " is already booked.");
-            }
-
-            // double check if seat is already booked
+            // Check if seat already booked
             if (bookingRepository.existsByEvent_IdAndSeat(event.getId(), seat)) {
                 throw new RuntimeException("Seat " + seat + " is already booked.");
             }
 
-            int ticketPrice = ticketPrices.get(seat.split("-")[0]);
+            String sectionId = seat.split("-")[0]; // "A1"
+            int ticketPrice = ticketPrices.get(sectionId);
 
             Ticket ticket = Ticket.builder()
                     .seat(seat)
                     .event(event)
                     .user(user)
                     .price(BigDecimal.valueOf(ticketPrice))
-                    .transaction(null) //null for now,
+                    .transaction(null)
                     .status("VALID")
                     .build();
-            bookingRepository.save(ticket);
-            allTickets.add(ticket);
+
+            try {
+                bookingRepository.save(ticket);
+                allTickets.add(ticket);
+            } catch (DataIntegrityViolationException e) {
+                // Unique constraint (event_id, seat) was violated
+                throw new RuntimeException("Seat " + seat + " is already booked.");
+            }
         }
 
+        // ---------- Build Stripe cart ----------
         List<ProductRequest> cartItems = new ArrayList<>();
         long totalAmount = 0;
         for (String category : ticketCounts.keySet()) {
@@ -106,29 +105,29 @@ public class BookingService {
             long quantity = ticketCounts.get(category.substring(0, 2));
 
             ProductRequest productRequest = new ProductRequest();
-            productRequest.setAmount(unitPrice * 100); // Multiplying by 100 for cents/satang if needed
+            productRequest.setAmount(unitPrice * 100); // cents/satang
             productRequest.setQuantity(quantity);
             productRequest.setName("Ticket for " + category + " " + event.getName());
-            productRequest.setCurrency("THB"); // Or event.getCurrency()
+            productRequest.setCurrency("THB");
 
             totalAmount += unitPrice * quantity;
             cartItems.add(productRequest);
         }
 
-
         StripeResponse stripeResponse = stripeService.checkoutProducts(cartItems);
 
+        // ---------- Save Transaction ----------
         Transaction transaction = Transaction.builder()
                 .user(user)
                 .amount(totalAmount)
                 .status("PENDING")
-                .stripeId(stripeResponse.getSessionId()) // Save the session ID to track later
+                .stripeId(stripeResponse.getSessionId())
                 .stripeUrl(stripeResponse.getSessionUrl())
                 .build();
 
-
         transactionRepository.save(transaction);
 
+        // Attach transaction to tickets
         for (Ticket ticket : allTickets) {
             ticket.setTransaction(transaction);
         }
@@ -167,5 +166,4 @@ public class BookingService {
 
         return list;
     }
-
 }

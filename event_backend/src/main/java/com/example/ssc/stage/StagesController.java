@@ -38,7 +38,7 @@ public class StagesController {
             return ResponseEntity.badRequest().body("No stadium with id " + stadiumId);
         }
 
-        String path = "stadiums/" + stage.getFileName() + ".json";
+        String path = "Stadiums/" + stage.getFileName() + ".json";
         ClassPathResource classPathResource = new ClassPathResource(path);
 
         System.out.println(path);
@@ -65,7 +65,7 @@ public class StagesController {
             return ResponseEntity.badRequest().body("No stage found for event ID: " + eventId);
         }
 
-        String path = "stadiums/" + stages.getFileName() + ".json";
+        String path = "Stadiums/" + stages.getFileName() + ".json";
         ClassPathResource classPathResource = new ClassPathResource(path);
 
         System.out.println(path);

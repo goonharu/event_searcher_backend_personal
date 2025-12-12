@@ -16,13 +16,26 @@ public class StripeService {
     @Value("${stripe.secretKey}")
     private String secretKey;
 
+    @Value("${frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+
     public StripeResponse checkoutProducts(List<ProductRequest> productRequests) {
         Stripe.apiKey = secretKey;
 
+        if (secretKey == null || secretKey.isBlank()) {
+            throw new IllegalStateException("Stripe secret key not configured");
+        }
+
         SessionCreateParams.Builder paramsBuilder = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl("http://localhost:5173/payment/success")
-                .setCancelUrl("http://localhost:5173/payment/cancel");
+                .setSuccessUrl(frontendUrl + "/payment/success")
+                .setCancelUrl(frontendUrl + "/payment/cancel");
+
+
+//        SessionCreateParams.Builder paramsBuilder = SessionCreateParams.builder()
+//                .setMode(SessionCreateParams.Mode.PAYMENT)
+//                .setSuccessUrl("http://localhost:5173/payment/success")
+//                .setCancelUrl("http://localhost:5173/payment/cancel");
 
 
         for (ProductRequest productRequest : productRequests) {

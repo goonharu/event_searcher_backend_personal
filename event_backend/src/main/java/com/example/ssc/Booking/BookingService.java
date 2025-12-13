@@ -39,17 +39,21 @@ public class BookingService {
     }
 
     @Transactional
+    // similar to database procedure with
+    // automatic rollback and automatic commits
     public StripeResponse bookEvent(BookingRequest body_request, User user) {
 
-        // Lock the event row for the duration of this transaction
-        Event event = eventRepository.lockById(body_request.getEventId());
+        // get event
+        Event event = eventRepository.findById(body_request.getEventId())
+                .orElseThrow(() -> new RuntimeException("Event not found"));
+
         if (event == null) {
             throw new RuntimeException("Event not found");
         }
 
         List<String> seats = body_request.getSeat();
 
-        // ---------- Build price map: (section -> price) ----------
+        // price map: (section -> price)
         HashMap<String, Integer> ticketPrices = new HashMap<>();
         for (String seatName : seats) {
             String sectionId = seatName.substring(0, 2); // e.g. "A1"
@@ -60,18 +64,18 @@ public class BookingService {
             }
         }
 
-        // ---------- Count tickets per section ----------
+        //  ticket-count map: (section -> tickets)
         HashMap<String, Integer> ticketCounts = new HashMap<>();
         for (String seatName : seats) {
             String sectionId = seatName.substring(0, 2);
             ticketCounts.put(sectionId, ticketCounts.getOrDefault(sectionId, 0) + 1);
         }
 
-        // ---------- Create tickets ----------
+        // Create tickets
         ArrayList<Ticket> allTickets = new ArrayList<>();
         for (String seat : seats) {
 
-            // Check if seat already booked
+            // Check if ticket seat is already taken EVERY iteration
             if (bookingRepository.existsByEvent_IdAndSeat(event.getId(), seat)) {
                 throw new RuntimeException("Seat " + seat + " is already booked.");
             }
@@ -97,7 +101,7 @@ public class BookingService {
             }
         }
 
-        // ---------- Build Stripe cart ----------
+        // Build Stripe cart
         List<ProductRequest> cartItems = new ArrayList<>();
         long totalAmount = 0;
         for (String category : ticketCounts.keySet()) {
@@ -114,9 +118,10 @@ public class BookingService {
             cartItems.add(productRequest);
         }
 
+        // LAST STEP, this creates the transaction, so no going back
         StripeResponse stripeResponse = stripeService.checkoutProducts(cartItems);
 
-        // ---------- Save Transaction ----------
+        // create transaction in application server
         Transaction transaction = Transaction.builder()
                 .user(user)
                 .amount(totalAmount)
@@ -125,6 +130,7 @@ public class BookingService {
                 .stripeUrl(stripeResponse.getSessionUrl())
                 .build();
 
+        // save it to database
         transactionRepository.save(transaction);
 
         // Attach transaction to tickets
